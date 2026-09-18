@@ -11,8 +11,6 @@ class ZoneType(Enum):
 
     def move_cost(self) -> int:
         """Return the number of turns it costs to enter this zone."""
-        # if self == ZoneType.BLOCKED:
-        #     return 10**9
         if self == ZoneType.RESTRICTED:
             return 2
         return 1
@@ -26,10 +24,10 @@ class Zone:
             y: int,
             zone_type: ZoneType = ZoneType.NORMAL,
             max_drones: int = 1,
-            color: Optional[str]= None,
+            color: Optional[str] = None,
             is_start: bool = False,
             is_end: bool = False,
-        ) -> None:
+    ) -> None:
         self.name = name
         self.x = x
         self.y = y
@@ -40,11 +38,9 @@ class Zone:
         self.is_end = is_end
         self.current_drones: int = 0
 
-
     def has_capacity(self) -> bool:
         """Return True if another drone can enter this zone."""
         return self.current_drones < self.max_drones
-
 
     def __repr__(self) -> str:
         return f"Zone({self.name}, {self.zone_type.value})"
@@ -55,17 +51,21 @@ class Connection:
             self,
             zone_a: Zone,
             zone_b: Zone,
-            max_link_capacity: int = 1
-        ):
+            max_link_cap: int = 1
+    ):
         self.zone_a = zone_a
         self.zone_b = zone_b
-        self.max_link_capacity = max_link_capacity
+        self.max_link_cap = max_link_cap
         self.current_usage: int = 0
 
-
     def has_capacity(self) -> bool:
-            return self.current_drones < self.max_drones
+        return self.current_usage < self.max_link_cap
 
+    def other(self, zone: Zone) -> Zone:
+        """Return the zone on the opposite end of this connection."""
+        if zone == self.zone_a:
+            return self.zone_b
+        return self.zone_a
 
     def __repr__(self) -> str:
         return f"Connection({self.zone_a.name}-{self.zone_b.name})"
@@ -79,12 +79,20 @@ class Graph:
         self.start: Optional[Zone] = None
         self.end: Optional[Zone] = None
 
+    def add_zone(self, zone: Zone) -> None:
+        """Register a zone and remember it as start/end if flagged."""
+        self.zones[zone.name] = zone
+        self._allcon[zone.name] = []
+        if zone.is_start:
+            self.start = zone
+        if zone.is_end:
+            self.end = zone
 
-    def add_zone(self, connection: Connection) -> None:
+    def add_connection(self, connection: Connection) -> None:
+        """Register a connection between two existing zones."""
         self.connections.append(connection)
         self._allcon[connection.zone_a.name].append(connection)
         self._allcon[connection.zone_b.name].append(connection)
-
 
     def neighbors(self, zone: Zone) -> list[tuple[Zone, Connection]]:
         """Return (neighbor_zone, connection) pairs for a given zone."""
@@ -92,7 +100,6 @@ class Graph:
         for conn in self._allcon[zone.name]:
             result.append((conn.other(zone), conn))
         return result
-
 
     def get_zone(self, name: str) -> Optional[Zone]:
         return self.zones.get(name)

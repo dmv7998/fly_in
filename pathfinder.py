@@ -6,7 +6,9 @@ from graph import Graph, Zone, ZoneType
 
 class Pathfinder:
 
-    def find_path(self, graph: Graph, start: ZoneType, end: Zone) -> list[Zone]:
+    def find_path(
+            self, graph: Graph, start: Zone, end: Zone
+    ) -> list[Zone]:
         """Find the shortest path from start to end using Dijkstra.
 
         Cost is based on the zone type of the destination zone.
@@ -33,11 +35,9 @@ class Pathfinder:
         while heap:
             current_cost, _, current_name = heapq.heappop(heap)
             current_zone = graph.zones[current_name]
-    
             if current_zone == end:
                 return self._reconstruct_path(came_from, graph, end)
-            
-            if current_cost  > cost_so_far.get(current_name, float("inf")):
+            if current_cost > cost_so_far.get(current_name, float("inf")):
                 continue
 
             for neighbor, _conn in graph.neighbors(current_zone):
@@ -45,14 +45,16 @@ class Pathfinder:
                     continue
 
                 new_cost = current_cost + neighbor.zone_type.move_cost()
-                if new_cost < cost_so_far(neighbor.name, float("inf")):
+                if new_cost < cost_so_far.get(neighbor.name, float("inf")):
                     cost_so_far[neighbor.name] = new_cost
                     came_from[neighbor.name] = current_name
-                    tiebreaker = 0 if neighbor.zone_type == ZoneType.PRIORITY else 1
+                    if neighbor.zone_type == ZoneType.PRIORITY:
+                        tiebreaker = 0
+                    else:
+                        tiebreaker = 1
                     heapq.heappush(heap, (new_cost, tiebreaker, neighbor.name))
 
         return []
-
 
     def _reconstruct_path(
             self,

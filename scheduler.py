@@ -1,7 +1,7 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
-from drone import Drone, DroneState
+from drone import Drone
 from graph import Connection, Graph, Zone, ZoneType
 
 
@@ -85,7 +85,10 @@ class Scheduler:
                     continue
                 if move.is_transit_completion:
                     continue
+                zone_arrivals = self._count_arrivals(moves)
+                conn_usage = self._count_connection_usage(moves)
                 blocked = False
+
                 dest = move.destination
                 leaving = sum(
                     1 for m in moves
@@ -100,7 +103,9 @@ class Scheduler:
                     blocked = True
 
                 if move.connection and not move.is_transit_completion:
-                    if conn_usage[id(move.connection)] > move.connection.max_link_capacity:
+                    if conn_usage[
+                        id(move.connection)
+                    ] > move.connection.max_link_cap:
                         blocked = True
 
                 if blocked:
@@ -118,7 +123,7 @@ class Scheduler:
                 name = move.destination.name
                 arrivals[name] = arrivals.get(name, 0) + 1
         return arrivals
-    
+
     def _count_connection_usage(self, moves: list[Move]) -> dict[int, int]:
         """Count drones using each connection this turn (by object id)."""
         usage: dict[int, int] = {}
@@ -142,7 +147,7 @@ class Scheduler:
                 if move.is_transit_completion:
                     move.connection.current_usage -= 1
                 else:
-                    if dest.zone-type == ZoneType.RESTRICTED:
+                    if dest.zone_type == ZoneType.RESTRICTED:
                         move.connection.current_usage += 1
                         dest.current_drones -= 1
                         drone.begin_transit(move.connection, dest)

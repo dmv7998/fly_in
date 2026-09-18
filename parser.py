@@ -56,7 +56,9 @@ class Parser:
     def _parse_nb_drones(self, line: str) -> int:
         value = line.split(":", 1)[1].strip()
         if not value.isdigit() or int(value) < 1:
-            raise ParseError(f"'nb_drones' must be a positive integer, got '{value}'")
+            raise ParseError(
+                f"'nb_drones' must be a positive integer, got '{value}'"
+                )
         return int(value)
 
     def _parse_zone(self, line: str, graph: Graph) -> None:
@@ -78,13 +80,17 @@ class Parser:
         try:
             x, y = int(x_str), int(y_str)
         except ValueError:
-            raise ParseError(f"coordinates must be integers, got '{x_str} {y_str}'")
+            raise ParseError(
+                f"coordinates must be integers, got '{x_str} {y_str}'"
+                )
 
         zone_type, color, max_drones = self._parse_zone_meta(meta)
         if (is_start or is_end) and max_drones == 1:
             max_drones = 999
 
-        graph.add_zone(Zone(name, x, y, zone_type, max_drones, color, is_start, is_end))
+        graph.add_zone(Zone(
+                name, x, y, zone_type, max_drones, color, is_start, is_end
+                ))
 
     def _parse_connection(
         self, line: str, graph: Graph, seen: set[frozenset[str]]
@@ -110,9 +116,10 @@ class Parser:
 
         capacity = 1
         if meta:
-            if not meta.startswith("max_link_capacity="):
+            if not meta.startswith("max_link_cap="):
                 raise ParseError(f"unknown connection metadata '{meta}'")
-            capacity = self._parse_positive_int(meta.split("=", 1)[1], "max_link_capacity")
+            capacity = self._parse_positive_int(
+                meta.split("=", 1)[1], "max_link_cap")
 
         graph.add_connection(Connection(zone_a, zone_b, capacity))
 
@@ -144,7 +151,11 @@ class Parser:
             return text.strip(), ""
         return text[:match.start()].strip(), match.group(1).strip()
 
-    def _parse_positive_int(self, value: str, field: str) -> int:
+    def _parse_positive_int(
+        self, value: str, field: str
+    ) -> int:
         if not value.isdigit() or int(value) < 1:
-            raise ParseError(f"'{field}' must be a positive integer, got '{value}'")
+            raise ParseError(
+                f"'{field}' must be a positive integer, got '{value}'"
+                )
         return int(value)

@@ -34,10 +34,10 @@ class Visualizer:
     def render_start(self, graph: Graph, nb_drones: int) -> None:
         """Print a summary of the map before the simulation starts."""
         print(colorize("=== FLY-IN SIMULATION ===", "bold"))
-        print(f"Drones : {nb_drones}")
-        print(f"Zones  : {len(graph.zones)}")
-        print(f"Start  : {colorize(graph.start.name, 'green')}")   # type: ignore
-        print(f"End    : {colorize(graph.end.name, 'yellow')}")     # type: ignore
+        print(f"Drones: {nb_drones}")
+        print(f"Zones: {len(graph.zones)}")
+        print(f"Start: {colorize(graph.start.name, 'green')}")   # type: ignore
+        print(f"End: {colorize(graph.end.name, 'yellow')}")     # type: ignore
         print()
         print(colorize("--- Zone map ---", "bold"))
 
@@ -69,5 +69,5 @@ class Visualizer:
         """Print the final result."""
         print()
         print(colorize("=== COMPLETE ===", "bold"))
-        print(f"All drones delivered in {colorize(str(total_turns), 'green')} turns")
-        
+        print(f"All drones delivered in {colorize(str(total_turns), 'green')}"
+              " turns")
