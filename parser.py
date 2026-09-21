@@ -116,10 +116,10 @@ class Parser:
 
         capacity = 1
         if meta:
-            if not meta.startswith("max_link_cap="):
+            if not meta.startswith("max_link_capacity="):
                 raise ParseError(f"unknown connection metadata '{meta}'")
             capacity = self._parse_positive_int(
-                meta.split("=", 1)[1], "max_link_cap")
+                meta.split("=", 1)[1], "max_link_capacity")
 
         graph.add_connection(Connection(zone_a, zone_b, capacity))
 

@@ -40,6 +40,8 @@ class Zone:
 
     def has_capacity(self) -> bool:
         """Return True if another drone can enter this zone."""
+        if self.is_start or self.is_end:
+            return True
         return self.current_drones < self.max_drones
 
     def __repr__(self) -> str:
@@ -51,15 +53,15 @@ class Connection:
             self,
             zone_a: Zone,
             zone_b: Zone,
-            max_link_cap: int = 1
+            max_link_capacity: int = 1
     ):
         self.zone_a = zone_a
         self.zone_b = zone_b
-        self.max_link_cap = max_link_cap
+        self.max_link_capacity = max_link_capacity
         self.current_usage: int = 0
 
     def has_capacity(self) -> bool:
-        return self.current_usage < self.max_link_cap
+        return self.current_usage < self.max_link_capacity
 
     def other(self, zone: Zone) -> Zone:
         """Return the zone on the opposite end of this connection."""

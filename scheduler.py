@@ -90,22 +90,25 @@ class Scheduler:
                 blocked = False
 
                 dest = move.destination
-                leaving = sum(
-                    1 for m in moves
-                    if m.destination is not None
-                    and m.drone.current_zone == dest
-                    and m.drone != move.drone
-                )
-                occupancy_after = (
-                    dest.current_drones - leaving + zone_arrivals[dest.name]
-                )
-                if occupancy_after > dest.max_drones:
-                    blocked = True
+                if not (dest.is_start or dest.is_end):
+                    leaving = sum(
+                        1 for m in moves
+                        if m.destination is not None
+                        and m.drone.current_zone == dest
+                        and m.drone != move.drone
+                    )
+                    occupancy_after = (
+                        dest.current_drones
+                        - leaving
+                        + zone_arrivals[dest.name]
+                    )
+                    if occupancy_after > dest.max_drones:
+                        blocked = True
 
                 if move.connection and not move.is_transit_completion:
                     if conn_usage[
                         id(move.connection)
-                    ] > move.connection.max_link_cap:
+                    ] > move.connection.max_link_capacity:
                         blocked = True
 
                 if blocked:

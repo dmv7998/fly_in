@@ -83,4 +83,4 @@ class Simulation:
             else:
                 parts.append(f"{drone.name}-{move.destination.name}")
         if parts:
-            print("".join(parts))
+            print(" ".join(parts))

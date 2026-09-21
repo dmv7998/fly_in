@@ -4,10 +4,10 @@ install:
 	pip install -r requirements.txt
 
 run:
-	python main.py $(MAP)
+	python3 main.py $(MAP)
 
 debug:
-	python -m pdb main.py $(MAP)
+	python3 -m pdb main.py $(MAP)
 
 lint:
 	flake8 .
