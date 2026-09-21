@@ -58,10 +58,6 @@ class Connection:
         self.zone_a = zone_a
         self.zone_b = zone_b
         self.max_link_capacity = max_link_capacity
-        self.current_usage: int = 0
-
-    def has_capacity(self) -> bool:
-        return self.current_usage < self.max_link_capacity
 
     def other(self, zone: Zone) -> Zone:
         """Return the zone on the opposite end of this connection."""
@@ -69,9 +65,9 @@ class Connection:
             return self.zone_b
         return self.zone_a
 
-    def __repr__(self) -> str:
-        return f"Connection({self.zone_a.name}-{self.zone_b.name})"
-
+    @property
+    def name(self) -> str:
+        return f"{self.zone_a.name}-{self.zone_b.name}"
 
 class Graph:
     def __init__(self) -> None:
