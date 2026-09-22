@@ -69,6 +69,7 @@ class Connection:
     def name(self) -> str:
         return f"{self.zone_a.name}-{self.zone_b.name}"
 
+
 class Graph:
     def __init__(self) -> None:
         self.zones: dict[str, Zone] = {}

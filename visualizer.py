@@ -1,5 +1,4 @@
 from __future__ import annotations
-from drone import Drone
 from graph import Graph, ZoneType
 
 
@@ -46,22 +45,19 @@ class Visualizer:
             print(
                 f" {zone_label:<30} "
                 f"type={zone.zone_type.value:<10} "
-                f"max={zone.max_drones}"
+                f"max={zone.max_drones}",
             )
         print()
         print(colorize("--- Simulation ---", "bold"))
 
-    def render_turn(
-        self, turn: int, drones: list[Drone], moves: list[Move]
-    ) -> None:
+    def render_turn(self, turn: int, moved: int, delivered: int,
+                    total: int) -> None:
         """Print a colored summary of what happened this turn."""
-        active = [d for d in drones if not d.has_arrived]
-        delivered = sum(1 for d in drones if d.has_arrived)
         print(
-            colorize(f"Turn {turn}", "bold") +
-            f"  |  moved: {len(moves)}"
-            f"  |  active: {len(active)}"
-            f"  |  delivered: {delivered}"
+            colorize(f"Turn {turn}", "bold")
+            + f"  |  moved: {moved}"
+            + f"  |  active: {total - delivered}"
+            + f"  |  delivered: {delivered}",
         )
 
     def render_end(self, total_turns: int) -> None:

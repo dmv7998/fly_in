@@ -7,24 +7,24 @@ from graph import Connection, Zone
 
 @dataclass(frozen=True)
 class Step:
-   """Where a drone is at the END of one turn.
+    """Where a drone is at the END of one turn.
 
     - zone set, connection None     -> waited in zone
     - zone set, connection set      -> moved into zone over connection
     - zone None, connection set     -> in transit toward a restricted zone
     """
-   turn: int
-   zone: Optional[Zone]
-   connection: Optional[Connection]
+    turn: int
+    zone: Optional[Zone]
+    connection: Optional[Connection]
 
 
 class ReservationTable:
     """Counts zone and link usage per turn for all planned drones."""
 
-    def __int__(self) -> None:
-      self._zones: dict[tuple[str, int], int] = {}
-      self._links: dict[tuple[str, int], int] = {}
-      self.last_turn: int = 0
+    def __init__(self) -> None:
+        self._zones: dict[tuple[str, int], int] = {}
+        self._links: dict[tuple[str, int], int] = {}
+        self.last_turn: int = 0
 
     def zone_free(self, zone: Zone, turn: int) -> bool:
         """True if one more drone can be in zone at the end of turn."""

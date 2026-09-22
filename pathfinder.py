@@ -66,10 +66,10 @@ class Pathfinder:
                         self._push(heap, came_from, best, state,
                                    (neighbor.name, arrive),
                                    penalty + cost, steps)
-                    elif table.zone_free(neighbor, nxt):
-                        self._push(heap, came_from, best, state,
-                                   (neighbor.name, nxt), penalty + cost,
-                                    [Step(nxt, neighbor, conn)])
+                elif table.zone_free(neighbor, nxt):
+                    self._push(heap, came_from, best, state,
+                               (neighbor.name, nxt), penalty + cost,
+                               [Step(nxt, neighbor, conn)])
 
         raise RuntimeError("No valid plan found for a drone")
 
@@ -77,7 +77,6 @@ class Pathfinder:
               came_from: dict[State, tuple[Optional[State], list[Step]]],
               best: dict[State, int], prev: State, state: State,
               penalty: int, steps: list[Step]) -> None:
-        
         """Queue state if this is the cheapest way found to reach it."""
         if penalty >= best.get(state, penalty + 1):
             return
@@ -87,7 +86,7 @@ class Pathfinder:
 
     def _rebuild(self, came_from: dict[State, tuple[Optional[State],
                                                     list[Step]]],
-                state: State) -> list[Step]:
+                 state: State) -> list[Step]:
         """Walk back from the goal state and collect the steps."""
         chunks: list[list[Step]] = []
         current: Optional[State] = state

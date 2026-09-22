@@ -29,7 +29,7 @@ class Simulation:
         total = max(d.arrival_turn for d in self.drones)
         for turn in range(1, total + 1):
             moves = [m for d in self.drones
-                    if (m := d.move_at(turn)) is not None]
+                     if (m := d.move_at(turn)) is not None]
             print(" ".join(moves))
             delivered = sum(1 for d in self.drones if d.arrival_turn <= turn)
             self.visualizer.render_turn(turn, len(moves), delivered,
