@@ -27,3 +27,7 @@ class Drone:
         if step.zone is None:
             return f"{self.name}-{step.connection.name}"
         return f"{self.name}-{step.zone.name}"
+
+    def step_at(self, turn: int) -> Optional[Step]:
+        """Return the planned step for a turn, or None if not planned."""
+        return self._by_turn.get(turn)
