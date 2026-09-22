@@ -1,7 +1,6 @@
 from __future__ import annotations
 from drone import Drone
 from graph import Graph, ZoneType
-from scheduler import Move
 
 
 COLORS: dict[str, str] = {
