@@ -1,72 +1,99 @@
+"""Time-aware pathfinding over (zone, turn) states."""
 from __future__ import annotations
 import heapq
-from typing import Optional
-from graph import Graph, Zone, ZoneType
+from typing import Optional, TypeAlias
+from graph import Graph, ZoneType
+from reservation import ReservationTable, Step
+
+State: TypeAlias = tuple[str, int]  # (zone name, turn)
 
 
 class Pathfinder:
 
-    def find_path(
-            self, graph: Graph, start: Zone, end: Zone
-    ) -> list[Zone]:
-        """Find the shortest path from start to end using Dijkstra.
+    def find_timed_path(
+            self, graph: Graph, table: ReservationTable
+    ) -> list[Step]:
+        """Find the earliest-arriving plan that respects the table.
 
-        Cost is based on the zone type of the destination zone.
-        Blocked zones are never entered.
-        Priority zones cost 1 turn but are preferred over normal zones
-        when costs are equal (broken by zone type priority).
-
-        Args:
-            graph: The graph to search.
-            start: The starting zone.
-            end:   The destination zone.
+        Dijkstra where the cost is the turn number. At each state a
+        drone can wait, make a 1-turn move, or make a 2-turn move
+        into a restricted zone. Ties prefer priority zones.
 
         Returns:
-            A list of Zone objects from start to end (inclusive).
-            Returns an empty list if no path exists.
+            One Step per turn from turn 1 until arrival.
         """
-        # heap entries: (cost, tiebreaker, zone_name)
-        # tiebreaker: 0 for priority zones, 1 for others — so priority
-        # zones are explored first when costs are equal
-        heap: list[tuple[int, int, str]] = []
-        heapq.heappush(heap, (0, 1, start.name))
-        cost_so_far: dict[str, int] = {start.name: 0}
-        came_from: dict[str, Optional[str]] = {start.name: None}
+        start, end = graph.start, graph.end
+        if start is None or end is None:
+            raise RuntimeError("Graph has no start or end zone")
+        horizon = table.last_turn + 2 * len(graph.zones) + 2
+
+        # heap entry: (turn, penalty, zone name)
+        heap: list[tuple[int, int, str]] = [(0, 0, start.name)]
+        came_from: dict[State, tuple[Optional[State], list[Step]]] = {
+            (start.name, 0): (None, [])
+        }
+        best: dict[State, int] = {(start.name, 0): 0}
+        done: set[State] = set()
+
         while heap:
-            current_cost, _, current_name = heapq.heappop(heap)
-            current_zone = graph.zones[current_name]
-            if current_zone == end:
-                return self._reconstruct_path(came_from, graph, end)
-            if current_cost > cost_so_far.get(current_name, float("inf")):
+            turn, penalty, name = heapq.heappop(heap)
+            state = (name, turn)
+            if state in done:
+                continue
+            done.add(state)
+            zone = graph.zones[name]
+            if zone is end:
+                return self._rebuild(came_from, state)
+            if turn >= horizon:
                 continue
 
-            for neighbor, _conn in graph.neighbors(current_zone):
-                if neighbor.zone_type == ZoneType.BLOCKED:
+            nxt = turn + 1
+            if table.zone_free(zone, nxt):
+                self._push(heap, came_from, best, state, (name, nxt),
+                           penalty, [Step(nxt, zone, None)])
+
+            for neighbor, conn in graph.neighbors(zone):
+                kind = neighbor.zone_type
+                if kind == ZoneType.BLOCKED or not table.link_free(conn, nxt):
                     continue
+                cost = 0 if kind == ZoneType.PRIORITY else 1
+                if kind == ZoneType.RESTRICTED:
+                    arrive = nxt + 1
+                    if (table.link_free(conn, arrive)
+                            and table.zone_free(neighbor, arrive)):
+                        steps = [Step(nxt, None, conn),
+                                 Step(arrive, neighbor, conn)]
+                        self._push(heap, came_from, best, state,
+                                   (neighbor.name, arrive),
+                                   penalty + cost, steps)
+                    elif table.zone_free(neighbor, nxt):
+                        self._push(heap, came_from, best, state,
+                                   (neighbor.name, nxt), penalty + cost,
+                                    [Step(nxt, neighbor, conn)])
 
-                new_cost = current_cost + neighbor.zone_type.move_cost()
-                if new_cost < cost_so_far.get(neighbor.name, float("inf")):
-                    cost_so_far[neighbor.name] = new_cost
-                    came_from[neighbor.name] = current_name
-                    if neighbor.zone_type == ZoneType.PRIORITY:
-                        tiebreaker = 0
-                    else:
-                        tiebreaker = 1
-                    heapq.heappush(heap, (new_cost, tiebreaker, neighbor.name))
+        raise RuntimeError("No valid plan found for a drone")
 
-        return []
+    def _push(self, heap: list[tuple[int, int, str]],
+              came_from: dict[State, tuple[Optional[State], list[Step]]],
+              best: dict[State, int], prev: State, state: State,
+              penalty: int, steps: list[Step]) -> None:
+        
+        """Queue state if this is the cheapest way found to reach it."""
+        if penalty >= best.get(state, penalty + 1):
+            return
+        best[state] = penalty
+        came_from[state] = (prev, steps)
+        heapq.heappush(heap, (state[1], penalty, state[0]))
 
-    def _reconstruct_path(
-            self,
-            came_from: dict[str, Optional[str]],
-            graph: Graph,
-            end: Zone,
-    ) -> list[Zone]:
-        """Walk came_from backwards from end to start and reverse."""
-        path: list[Zone] = []
-        current: Optional[str] = end.name
+    def _rebuild(self, came_from: dict[State, tuple[Optional[State],
+                                                    list[Step]]],
+                state: State) -> list[Step]:
+        """Walk back from the goal state and collect the steps."""
+        chunks: list[list[Step]] = []
+        current: Optional[State] = state
         while current is not None:
-            path.append(graph.zones[current])
-            current = came_from[current]
-        path.reverse()
-        return path
+            prev, steps = came_from[current]
+            chunks.append(steps)
+            current = prev
+        chunks.reverse()
+        return [step for chunk in chunks for step in chunk]
