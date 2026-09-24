@@ -19,6 +19,14 @@ class Simulation:
 
     def setup(self) -> None:
         """Plan drones one by one; each books its route in the table."""
+        start, end = self.graph.start, self.graph.end
+        if start is None or end is None:
+            raise RuntimeError("Graph has no start or end zone")
+        if not self.graph.is_reachable(start, end):
+            raise RuntimeError(
+                f"No path from '{start.name}' to '{end.name}': "
+                f"the graph is disconnected or the way is blocked")
+
         for i in range(1, self.nb_drones + 1):
             plan = self.pathfinder.find_timed_path(self.graph, self.table)
             self.table.reserve(plan)
