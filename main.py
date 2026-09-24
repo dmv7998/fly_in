@@ -5,11 +5,15 @@ from simulation import Simulation
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
-        print("Usage: python main.py <map_file>")
+    args = sys.argv[1:]
+    use_gui = "--gui" in args
+    files = [a for a in args if a != "--gui"]
+
+    if len(files) != 1:
+        print("Usage: python3 main.py <map_file> [--gui]")
         sys.exit(1)
 
-    filepath = sys.argv[1]
+    filepath = files[0]
 
     try:
         parser = Parser()
@@ -25,6 +29,10 @@ def main() -> None:
     except RuntimeError as e:
         print(f"Simulation error: {e}")
         sys.exit(1)
+
+    if use_gui:
+        from gui import GraphicalView
+        GraphicalView(graph, sim.drones).run()
 
 
 if __name__ == "__main__":
