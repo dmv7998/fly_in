@@ -90,7 +90,7 @@ class GraphicalView:
             x, y = self._pos(zone)
             dash = (4, 2) if zone.zone_type == ZoneType.RESTRICTED else ()
             width = 3 if zone.is_start or zone.is_end else 1
-            self.canvas.create_oval(x -r, y - r, x + r, y + r,
+            self.canvas.create_oval(x - r, y - r, x + r, y + r,
                                     fill=self._color(zone), dash=dash,
                                     width=width)
             offset = r + 8 if zone.x % 2 == 0 else -(r + 8)
@@ -122,7 +122,7 @@ class GraphicalView:
             full = (not (zone.is_start or zone.is_end)
                     and count >= zone.max_drones)
             if full:
-                self.canvas.create_oval(x - r -4, y - r - 4, x + r + 4,
+                self.canvas.create_oval(x - r - 4, y - r - 4, x + r + 4,
                                         y + r + 4, outline="red",
                                         width=3, tags="dynamic")
             self.canvas.create_text(
