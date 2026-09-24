@@ -102,3 +102,18 @@ class Graph:
 
     def get_zone(self, name: str) -> Optional[Zone]:
         return self.zones.get(name)
+
+    def is_reachable(self, start: Zone, end: Zone) -> bool:
+        """True if end can be reached from start without blocked zones."""
+        seen = {start.name}
+        stack = [start]
+        while stack:
+            zone = stack.pop()
+            if zone is end:
+                return True
+            for neighbor, _conn in self.neighbors(zone):
+                if (neighbor.name not in seen
+                        and neighbor.zone_type != ZoneType.BLOCKED):
+                    seen.add(neighbor.name)
+                    stack.append(neighbor)
+        return False

@@ -103,6 +103,9 @@ class Parser:
         name_a, name_b = rest.split("-", 1)
         name_a, name_b = name_a.strip(), name_b.strip()
 
+        if name_a == name_b:
+            raise ParseError(f"zone '{name_a}' cannot connect to itself")
+
         pair: frozenset[str] = frozenset({name_a, name_b})
         if pair in seen:
             raise ParseError(f"duplicate connection '{name_a}-{name_b}'")
