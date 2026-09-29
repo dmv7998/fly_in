@@ -1,0 +1,6 @@
+# selfloop test case
+nb_drones: 2
+start_hub: s 0 0
+end_hub: g 2 0
+connection: s-s
+connection: s-g

@@ -9,6 +9,9 @@ run:
 debug:
 	python3 -m pdb main.py $(MAP)
 
+gui:
+	python3 main.py $(MAP) --gui
+
 lint:
 	flake8 .
 	mypy . --warn-return-any --warn-unused-ignores \
