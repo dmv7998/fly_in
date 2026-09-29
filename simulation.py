@@ -15,7 +15,7 @@ class Simulation:
         self.drones: list[Drone] = []
         self.pathfinder = Pathfinder()
         self.table = ReservationTable()
-        self.visualizer = Visualizer()
+        self.visualizer = Visualizer(graph)
 
     def setup(self) -> None:
         """Plan drones one by one; each books its route in the table."""
@@ -34,13 +34,13 @@ class Simulation:
 
     def run(self) -> int:
         """Print one line per turn. Returns the total number of turns."""
+        self.visualizer.render_start(self.nb_drones)
         total = max(d.arrival_turn for d in self.drones)
         for turn in range(1, total + 1):
             moves = [m for d in self.drones
                      if (m := d.move_at(turn)) is not None]
             print(" ".join(moves))
             delivered = sum(1 for d in self.drones if d.arrival_turn <= turn)
-            self.visualizer.render_turn(turn, len(moves), delivered,
-                                        self.nb_drones)
+            self.visualizer.render_turn(turn, moves, delivered, self.nb_drones)
         self.visualizer.render_end(total)
         return total
