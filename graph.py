@@ -9,12 +9,6 @@ class ZoneType(Enum):
     PRIORITY = "priority"
     BLOCKED = "blocked"
 
-    def move_cost(self) -> int:
-        """Return the number of turns it costs to enter this zone."""
-        if self == ZoneType.RESTRICTED:
-            return 2
-        return 1
-
 
 class Zone:
     def __init__(
@@ -36,13 +30,6 @@ class Zone:
         self.color = color
         self.is_start = is_start
         self.is_end = is_end
-        self.current_drones: int = 0
-
-    def has_capacity(self) -> bool:
-        """Return True if another drone can enter this zone."""
-        if self.is_start or self.is_end:
-            return True
-        return self.current_drones < self.max_drones
 
     def __repr__(self) -> str:
         return f"Zone({self.name}, {self.zone_type.value})"
