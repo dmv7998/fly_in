@@ -78,7 +78,7 @@ class Pathfinder:
               best: dict[State, int], prev: State, state: State,
               penalty: int, steps: list[Step]) -> None:
         """Queue state if this is the cheapest way found to reach it."""
-        if penalty >= best.get(state, penalty + 1):
+        if state in best and penalty >= best[state]:
             return
         best[state] = penalty
         came_from[state] = (prev, steps)
