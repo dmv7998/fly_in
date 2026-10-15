@@ -82,10 +82,7 @@ class Graph:
 
     def neighbors(self, zone: Zone) -> list[tuple[Zone, Connection]]:
         """Return (neighbor_zone, connection) pairs for a given zone."""
-        result = []
-        for conn in self._allcon[zone.name]:
-            result.append((conn.other(zone), conn))
-        return result
+        return [(conn.other(zone), conn) for conn in self._allcon[zone.name]]
 
     def get_zone(self, name: str) -> Optional[Zone]:
         return self.zones.get(name)
