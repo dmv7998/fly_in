@@ -73,9 +73,11 @@ class Visualizer:
         for zone in graph.zones.values():
             label = self.paint(zone, zone.name)
             padding = " " * max(0, 22 - len(zone.name))
+            limit = ("unlimited" if zone.is_start or zone.is_end
+                     else zone.max_drones)
             print(f" {label}{padding} "
                   f"type={zone.zone_type.value:<10} "
-                  f"max={zone.max_drones}",)
+                  f"max={limit}")
         print()
         print(colorize("--- Simulation ---", "bold"))
 
@@ -86,7 +88,7 @@ class Visualizer:
         print(colorize(f"Turn {turn:>3}", "bold")
               + f" moved: {len(moves):>3}"
               + f" active: {total - delivered:>3}"
-              + f" delivered: {delivered:>3} | {painted}",)
+              + f" delivered: {delivered:>3} | {painted}")
 
     def _paint_move(self, move: str) -> str:
         """Color a 'D1-zone' token by the zone it enters."""
