@@ -55,11 +55,7 @@ class Parser:
 
     def _parse_nb_drones(self, line: str) -> int:
         value = line.split(":", 1)[1].strip()
-        if not value.isdigit() or int(value) < 1:
-            raise ParseError(
-                f"'nb_drones' must be a positive integer, got '{value}'"
-                )
-        return int(value)
+        return self._parse_positive_int(value, "nb_drones")
 
     def _parse_zone(self, line: str, graph: Graph) -> None:
         is_start = line.startswith("start_hub:")
@@ -85,9 +81,6 @@ class Parser:
                 )
 
         zone_type, color, max_drones = self._parse_zone_meta(meta)
-        if (is_start or is_end) and max_drones == 1:
-            max_drones = 999
-
         graph.add_zone(Zone(
                 name, x, y, zone_type, max_drones, color, is_start, is_end
                 ))
