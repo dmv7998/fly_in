@@ -1,5 +1,5 @@
 *This project has been created as part of the 42 curriculum by dmavrovo.*
-
+ 
 # Fly-in
  
 ## Description
@@ -23,7 +23,9 @@ The simulator handles:
   rule or delay it further.
 - **Multi-path distribution** — drones spread across alternative routes
   automatically when a route is congested.
-Output is one line per simulation turn, listing that turn's movements.
+Each simulation turn produces one line listing that turn's movements, in the
+format the subject requires. In the terminal, each of these lines is followed
+by a colored summary line (see *Visual representation*).
  
 ## Instructions
  
@@ -32,11 +34,15 @@ Output is one line per simulation turn, listing that turn's movements.
 - Python 3.10 or later
 - `tkinter` for the graphical interface (part of the standard library; on some
   Linux systems it is packaged separately as `python3-tk`)
+- `venv` for `make install` (on Debian/Ubuntu: `python3-venv`)
 Check tkinter with:
  
 ```bash
 python3 -c "import tkinter; print('ok')"
 ```
+ 
+If tkinter is missing, or there is no display to open a window on, `--gui`
+prints a clear error instead of crashing.
  
 The simulator itself has no third-party dependencies. `flake8` and `mypy` are
 only needed for linting.
@@ -46,6 +52,10 @@ only needed for linting.
 ```bash
 make install
 ```
+ 
+This creates a virtual environment in `.venv` (on the first run only) and
+installs `flake8` and `mypy` into it. The lint targets use the tools from
+`.venv`; running the simulator does not need it.
  
 ### Run
  
@@ -63,11 +73,10 @@ make gui MAP=maps/hard/01_maze_nightmare.txt
  
 | Target | What it does |
 | --- | --- |
-| `make lint` | Runs `flake8 .` and `mypy .` with the required flags |
-| `make lint-strict` | Runs `flake8 .` and `mypy . --strict` |
+| `make lint` | Runs `flake8` and `mypy` (from `.venv`) with the required flags |
+| `make lint-strict` | Runs `flake8` and `mypy --strict` (from `.venv`) |
 | `make debug MAP=...` | Runs the program under `pdb` |
-| `make gui MAP=...`  | Runs the program with graphical interface (`gui`)
-| `make clean` | Removes `__pycache__` and `.mypy_cache` |
+| `make clean` | Removes `__pycache__`, `.mypy_cache` and `*.pyc`, leaving `.venv` |
  
 ## Usage example
  
@@ -87,13 +96,31 @@ connection: waypoint1-waypoint2
 connection: waypoint2-goal
 ```
  
-Output:
+Output (the movement lines, one per turn):
  
 ```
 D1-waypoint1
 D1-waypoint2 D2-waypoint1
 D1-goal D2-waypoint2
 D2-goal
+```
+ 
+In the terminal, the movement lines appear between a map summary and a
+colored per-turn summary:
+ 
+```
+--- Zone map ---
+ start                  type=normal     max=unlimited
+ waypoint1              type=normal     max=1
+ waypoint2              type=normal     max=1
+ goal                   type=normal     max=unlimited
+ 
+--- Simulation ---
+D1-waypoint1
+Turn   1 moved:   1 active:   2 delivered:   0 | D1-waypoint1
+D1-waypoint2 D2-waypoint1
+Turn   2 moved:   2 active:   2 delivered:   0 | D1-waypoint2 D2-waypoint1
+...
 ```
  
 Four turns. D2 cannot leave on turn 1 because the connection out of `start`
@@ -107,11 +134,17 @@ D6-start-loop_a
 D6-loop_a
 ```
  
-Invalid input stops the program with the line number and the cause:
-
+Invalid input stops the program with a clear message. Syntax errors include the
+line number and the cause, for example a hub declared with `[zone=flying]`:
+ 
 ```
-$ make run MAP=maps/disconnected.txt
-Simulation error: No path from 's' to 'g': the graph is disconnected or the way is blocked
+Parse error: Line 3: invalid zone type 'flying'
+```
+ 
+A map where the end zone cannot be reached:
+ 
+```
+Simulation error: No path from 'start' to 'goal': the graph is disconnected or the way is blocked
 ```
  
 ## Algorithm and implementation strategy
@@ -146,7 +179,9 @@ The cost of a state is its turn number, so the first time the goal is popped
 from the heap is the earliest possible arrival for that drone. Ties are broken
 by a penalty that is lower for routes through `priority` zones, which
 implements the "priority zones should be preferred" rule without a separate
-pass.
+pass. Any remaining tie is broken by zone name, so the result is deterministic:
+when several routes are equally fast, every drone that has the choice takes the
+same one.
  
 ### Why this satisfies the rules by construction
  
@@ -195,12 +230,16 @@ chosen because it cannot violate a capacity rule.
  
 ### Colored terminal output
  
-Every turn prints a summary on standard error showing the turn number, how many
-drones moved, how many are still in flight and how many have been delivered.
-Before the simulation, the map is listed with each zone's type and capacity.
-Colors come from the map metadata where present. Because this output goes to
-standard error, the movement lines on standard output stay exactly in the
-format the subject requires.
+Before the simulation, the map is listed with each zone's type and capacity
+(`unlimited` for the start and end zones). After each turn's movement line, a
+summary line shows the turn number, how many drones moved, how many are still
+active, how many have been delivered, and that turn's movements again in color.
+ 
+Each zone name and each movement is colored with the `color` given in the map
+file, using 256-color ANSI codes for names such as `gold`, `maroon` or
+`violet`. A zone without a color, or with a name the terminal has no code for
+(such as `rainbow`), falls back to a color for its type. Movements onto a
+connection, toward a restricted zone, are shown in orange.
  
 ### Graphical interface
  
@@ -285,9 +324,12 @@ AI was used on the following parts:
 - **Debugging.** Tracing a zone-capacity violation caused by counting a drone
   in transit as leaving its zone, and narrowing down a search that never left
   the start zone.
+- **Tooling.** Setting up the virtual environment in the Makefile and handling
+  a missing tkinter or display without crashing.
 - **Review.** Checking edge cases (self-loops, disconnected graphs, blocked
   routes, zero capacities), and reviewing the code against `flake8` and
   `mypy --strict`.
 Every algorithmic decision, the rule interpretation documented above and the
 final code were reviewed, tested and are fully understood by the author.
+ 
  

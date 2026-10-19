@@ -1,7 +1,13 @@
-.PHONY: install run debug lint lint-strict clean
+.PHONY: install run debug gui lint lint-strict clean
 
-install:
-	pip install -r requirements.txt
+VENV := .venv
+PYTHON := $(VENV)/bin/python
+
+install: $(VENV)
+	$(PYTHON) -m pip install -r requirements.txt
+
+$(VENV):
+	python3 -m venv $(VENV)
 
 run:
 	python3 main.py $(MAP)
@@ -13,16 +19,16 @@ gui:
 	python3 main.py $(MAP) --gui
 
 lint:
-	flake8 .
-	mypy . --warn-return-any --warn-unused-ignores \
-			--ignore-missing-imports --disallow-untyped-defs \
-			--check-untyped-defs
+	$(PYTHON) -m flake8 . --exclude $(VENV)
+	$(PYTHON) -m mypy . --exclude $(VENV) --warn-return-any \
+			--warn-unused-ignores --ignore-missing-imports \
+			--disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	flake8 .
-	mypy . --strict
+	$(PYTHON) -m flake8 . --exclude $(VENV)
+	$(PYTHON) -m mypy . --exclude $(VENV) --strict
 
 clean:
-	find . -type d -name __pycache__ -exec rm -rf {} +
-	find . -type d -name .mypy_cache -exec rm -rf {} +
-	find . -name "*.pyc" -delete
+	find . -path ./$(VENV) -prune -o -type d -name __pycache__ -exec rm -rf {} +
+	find . -path ./$(VENV) -prune -o -type d -name .mypy_cache -exec rm -rf {} +
+	find . -path ./$(VENV) -prune -o -name "*.pyc" -exec rm -rf {} +
