@@ -1,7 +1,0 @@
-# wide_link.txt: two drones cross the same link in one turn
-nb_drones: 4
-start_hub: s 0 0
-hub: a 1 0 [max_drones=4]
-end_hub: g 2 0
-connection: s-a [max_link_capacity=2]
-connection: a-g [max_link_capacity=2]
