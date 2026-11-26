@@ -37,6 +37,12 @@ class ReservationTable:
         used = self._links.get((conn.name, turn), 0)
         return used < conn.max_link_capacity
 
+    def zone_count(self, zone:Zone, turn:int) -> int:
+        return self._zones.get((zone.name, turn), 0)
+
+    def link_count(self, conn:Connection, turn:int) -> int:
+            return self._links.get((conn.name, turn), 0)
+
     def reserve(self, plan: list[Step]) -> None:
         """Book every zone and link a plan uses."""
         for step in plan:

@@ -8,7 +8,8 @@ from simulation import Simulation
 def main() -> None:
     args = sys.argv[1:]
     use_gui = "--gui" in args
-    files = [a for a in args if a != "--gui"]
+    capacity_info = "--capacity-info" in args
+    files = [a for a in args if a not in ("--gui", "--capacity-info")]
 
     if len(files) != 1:
         print("Usage: python3 main.py <map_file> [--gui]")
@@ -26,7 +27,7 @@ def main() -> None:
     try:
         sim = Simulation(graph, nb_drones)
         sim.setup()
-        sim.run()
+        sim.run(capacity_info)
     except RuntimeError as e:
         print(f"Simulation error: {e}")
         sys.exit(1)

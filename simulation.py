@@ -32,7 +32,7 @@ class Simulation:
             self.table.reserve(plan)
             self.drones.append(Drone(i, plan))
 
-    def run(self) -> int:
+    def run(self, capacity_info:bool = False) -> int:
         """Print one line per turn. Returns the total number of turns."""
         self.visualizer.render_start(self.nb_drones)
         total = max(d.arrival_turn for d in self.drones)
@@ -42,5 +42,22 @@ class Simulation:
             print(" ".join(moves))
             delivered = sum(1 for d in self.drones if d.arrival_turn <= turn)
             self.visualizer.render_turn(turn, moves, delivered, self.nb_drones)
+            if capacity_info:
+                self._print_capacity(turn)
         self.visualizer.render_end(total)
         return total
+
+    def _print_capacity(self, turn:int) ->None:
+        parts = []
+        for zone in self.graph.zones.values():
+            used = self.table.zone_count(zone, turn)
+            if used > 0:
+                parts.append(f"Zone {zone.name}: "
+                             f"{used}/{zone.max_drones} drones")
+        for conn in self.graph.connections:
+                    used = self.table.link_count(conn, turn)
+                    if used > 0:
+                        parts.append(f"Connection {conn.name}: "
+                                     f"{used}/{conn.max_link_capacity}"
+                                     " capacity used")
+        print (" "+", ".join(parts))
